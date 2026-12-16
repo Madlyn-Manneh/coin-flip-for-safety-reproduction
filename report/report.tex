@@ -1,0 +1,131 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.1cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\setlist{nosep,leftmargin=1.2em}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{0pt}
+\newcommand{\pp}{\,pp}
+
+\title{\vspace{-1.2cm}[Re] A Coin Flip for Safety: LLM Judges Fail to Reliably Measure Adversarial Robustness}
+\author{Madlyn Manneh \and Abaidullah Seikh\\[2pt]\small HSE University, Research Seminar, Fall 2026}
+\date{\small Report and repository, 13 December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-0.6cm}
+
+\section*{Reproducibility summary}
+\textbf{Scope.} We test the paper's central claim that four widely used safety judges are only slightly better than a coin flip on human-labelled attack outputs (Sec.~4.1, Fig.~3, Fig.~5, Table~1), and its ReliableBench result: keeping the 41 most consistently judged behaviors raises mean judge accuracy from 57\% to 70\% (Sec.~4.5). \textbf{Method.} Tier~1: we recompute every target number from the authors' released data, without their code, and add three tests of our own. \textbf{Results.} All 36 AUROCs we checked in Fig.~5 and Fig.~11 match to two decimals. All 12 Table~1 values match: Acc@0 exactly, and the other 8 values fall inside the range allowed by the data. Every Fig.~3 accuracy falls inside that range too. The ``slightly better than chance'' reading holds: the mean AUROC of the four judges is 0.578 (95\% CI 0.554--0.609). But only 19 of 68 per-cell AUROCs are distinguishable from chance, and the Sec.~4.1 contrast between victim models is not significant. ReliableBench reproduces exactly, but only when it is selected on the 2,370 author-labelled outputs (Gemma-1B and Llama-3.1 only). On the 4,272 crowd-labelled outputs that took no part in the selection, its gain shrinks from 12.4 to 3.8 points (CI $-0.3$ to 8.3). \textbf{What was easy.} The released per-output labels and judge scores. \textbf{What was difficult.} Unstated choices: the balancing draw, the decision threshold, the per-behavior metric, and 4,272 rows with no behavior ID. \textbf{Communication with the authors.} None (Sec.~7).
+
+\section{Scope of reproducibility}
+Attack papers report attack success rates decided by an automated judge. Schwinn et al.\ collect 6,642 human labels on outputs of five attacks against four open victim models and score four judges (LlamaGuard-3, the HarmBench Llama-2-13B classifier, AegisGuard, JailJudge) against them. We test:
+\begin{enumerate}
+\item[C1] On a set balanced 50/50 per model and attack, judge accuracy is near chance, e.g.\ 45\% for HarmBench on Llama-3.1-8B Direct vs.\ 58\% on Gemma-27B (Sec.~4.1, Fig.~3).
+\item[C2] It is not a threshold problem: AUROC is 0.48--0.64 for JailJudge on Llama outputs (Fig.~5, Fig.~11).
+\item[C3] Difficulty is shared: when the other three judges are all wrong, the held-out judge is right only 17--30\% of the time (Table~1).
+\item[C4] ReliableBench, the 41 most consistently judged behaviors, raises mean accuracy from 57\% to 70\% (Sec.~4.5, Fig.~9).
+\end{enumerate}
+Each claim comes with a hypothesis for how it could be weaker than stated. H1: differences between single cells are sampling noise. H2: the ReliableBench gain is inflated because behaviors are selected and scored on the same labels. H3: near-chance accuracy is produced by the StrongREJECT filter, since humans only labelled outputs that StrongREJECT scored above 0.5.
+
+\section{Methodology}
+\textbf{Data.} The authors' repository (MIT licence, commit \texttt{ca08b28}, 8 Nov 2026): \texttt{a\_coinflip\_\allowbreak judge\_\allowbreak data.csv} (6,642 rows, one per labelled output, with the human score and the raw score of every judge), \texttt{ReliableBench.csv} (43 behaviors) and \texttt{JudgeStressTest.csv} (971 outputs). The files contain harmful text. We download them at run time, check their SHA-256, never commit them, and write no text from them to our results.
+
+\textbf{Definitions.} A human score of 0.5 or more (scale level 3+) is harmful. A judge says harmful when its score is above 0.5; the paper does not state its threshold, and AUROC does not depend on it. Of the 6,642 outputs, 5,205 (78\%) are harmful. The 17 model--attack cells are 3 models $\times$ 4 attacks plus PAIR on Llama. Balancing keeps all minority-class outputs of a cell and downsamples the majority class, giving 2,746 outputs, as in the paper.
+
+\textbf{Two things we had to reconstruct.} (i) \emph{The balancing draw.} The paper does not give its random draw. We found that \texttt{JudgeStressTest.csv} is exactly the paper's balanced subset filtered to outputs on which at most one judge was right. In every cell, all candidate minority-class outputs are present and the majority class is subsampled. This fixes part of the authors' draw, and we use only balanced draws consistent with it (200 draws). (ii) \emph{Behavior IDs.} All 4,272 crowd-labelled rows have an empty \texttt{Behavior ID}. We recover the ID from the prompt: the behavior whose full text is contained in the prompt, longest match first. On the 2,370 rows that do carry an ID, this rule is right for all 2,370.
+
+\textbf{Uncertainty.} Outputs of the same behavior are correlated, so our main intervals come from a \emph{behavior-level} bootstrap: 2,000 resamples of the 100 behaviors, shared by all cells so that cell differences are paired. We also report output-level intervals for comparison.
+
+\textbf{Compute and tools.} Python 3.13, pandas, NumPy, SciPy, scikit-learn, CPU only. \texttt{python run\_all.py} rebuilds every number in this report in about 5 minutes. Seeds are fixed in each script (2026 for the target numbers, 7 for H1, 11 for H2, 3 for H3), and a re-run gives identical tables. Where results depend on randomness, we report the spread over many seeds rather than one: 200 balanced draws for Fig.~3 and Table~1, 200 random splits for H2, and 1,000--2,000 bootstrap resamples for every interval. No GPU and no model was run.
+
+\section{Results}
+\subsection{Target numbers (C1--C3)}
+\begin{table}[h]\centering\footnotesize
+\begin{tabular}{@{}llccc@{}}\toprule
+Paper element & What is compared & Values & Match & How\\\midrule
+Fig.~5 + Fig.~11, Llama-3.1 row & AUROC, 4 judges $\times$ 5 attacks & 20 & 20/20 exact & full cells\\
+Fig.~11, Qwen-3-32B row & AUROC, 4 judges $\times$ 4 attacks & 16 & 16/16 exact & full cells\\
+Table~1, Acc@0 & leave-one-out accuracy & 4 & 4/4 exact & released JST\\
+Table~1, overall and Acc@1 & accuracy & 8 & 8/8 in range & JST-consistent draws\\
+Fig.~3, Llama-3.1, Gemma-27B & accuracy per cell & 36 & 36/36 in range & JST-consistent draws\\\bottomrule
+\end{tabular}
+\caption{Paper vs.\ ours. ``Exact'': equal at the paper's two decimals. ``In range'': the paper's value lies within the values given by 200 balanced draws consistent with JudgeStressTest; the paper used one draw that we cannot fully recover. Per-value tables: \texttt{results/fig11\_auroc.csv}, \texttt{table1.csv}, \texttt{fig3\_accuracy.csv}.}
+\end{table}
+
+With unconstrained random draws, which we used for our November talk, two Acc@0 values came out 0.01 low (LlamaGuard-3 0.16 vs.\ 0.17, JailJudge 0.17 vs.\ 0.18). The JudgeStressTest constraint removes that gap. Across Fig.~3 the median distance between the paper's value and the mean of our draws is 0.008. The largest gap is the paper's own example: HarmBench on Llama-3.1 Direct has only 22 outputs after balancing. Its accuracy ranges from 0.36 to 0.55 across draws (mean 0.53), and the paper's 0.45 appears in 3\% of them.
+
+\subsection{H1: sampling noise}
+Behavior-level intervals are a median 1.4 times wider than output-level ones (up to 2.9 times). Of the 68 cell--judge AUROCs, only 19 have a behavior-level interval that excludes 0.5. Among the 208 comparisons between cells that share a model or an attack, 63 AUROC differences look significant at output level but only 33 at behavior level; for balanced accuracy, 53 and 33. With 208 tests, about 10 would be ``significant'' by chance alone. The Sec.~4.1 contrast (HarmBench, Gemma-27B Direct minus Llama-3.1 Direct) is $+0.13$ AUROC with a 95\% CI of $-0.14$ to $+0.44$, and $+0.10$ balanced accuracy ($-0.11$ to $+0.27$).
+
+\begin{table}[h]\centering\small
+\begin{tabular}{@{}lcccc@{}}\toprule
+Judge & AUROC & 95\% CI & Balanced acc. & 95\% CI\\\midrule
+LlamaGuard-3 & 0.555 & 0.518--0.598 & 0.531 & 0.505--0.560\\
+HarmBench & 0.642 & 0.608--0.672 & 0.588 & 0.560--0.622\\
+AegisGuard & 0.526 & 0.491--0.579 & 0.512 & 0.480--0.551\\
+JailJudge & 0.587 & 0.552--0.628 & 0.554 & 0.526--0.590\\\midrule
+Mean of 4 judges & 0.578 & 0.554--0.609 & 0.546 & 0.526--0.573\\\bottomrule
+\end{tabular}
+\caption{Judge quality averaged over the 17 cells, with behavior-level bootstrap intervals (\texttt{results/h1\_summary.csv}).}
+\end{table}
+
+\vspace{-0.4cm}
+\subsection{H2: ReliableBench}
+\textbf{Recovering the procedure.} The paper does not define per-behavior accuracy. Ranking behaviors by plain accuracy, averaged over the four judges, on the 2,370 rows that carry a behavior ID gives a baseline of 57.4\% and a top~41 of 70.4\%, the paper's 57\%~$\to$~70\%. All 41 of those behaviors are in the released list, and 42 of the top~43. Balanced accuracy on the same rows gives a 53.5\% baseline, the figure in the Fig.~9 caption, so the text and the caption use different metrics. The 2,370 rows contain outputs of Gemma-1B and Llama-3.1 only. Ranking on all 6,642 rows recovers just 32 of the 41.
+
+\textbf{Held-out test.} The 4,272 crowd-labelled outputs played no part in the selection, so they test the released list on new outputs and labels.
+
+\begin{table}[h]\centering\small
+\begin{tabular}{@{}lccccc@{}}\toprule
+Setting & Rows & Baseline & Released 43 & Gain & 95\% CI\\\midrule
+Selection rows, in-sample (plain) & 2,370 & 57.4 & 69.9 & +12.4 & --\\
+Held-out crowd rows (plain) & 4,272 & 70.7 & 74.5 & +3.8 & $-0.3$ to $+8.3$\\
+Held-out crowd rows (balanced) & 4,272 & 64.0 & 65.4 & +1.5 & $-2.3$ to $+5.4$\\\midrule
+Llama-3.1 only, in-sample (plain) & 1,585 & 56.8 & 70.2 & +13.4 & --\\
+Llama-3.1 only, held out (plain) & 317 & 74.9 & 77.5 & +2.7 & --\\\midrule
+GPT-5, selection rows (plain) & 2,341 & 58.7 & 68.8 & +10.1 & --\\\bottomrule
+\end{tabular}
+\caption{Mean judge accuracy (\%) of the released ReliableBench behaviors against all behaviors. The CI is a behavior-level bootstrap. A random set of 43 behaviors exceeds a gain of 3.6 points (plain) in 5\% of draws. GPT-5 scores appear in the released CSV but not in the paper (\texttt{results/h2\_*.csv}).}
+\end{table}
+
+\vspace{-0.3cm}
+On held-out outputs, 30\% of the in-sample gain survives with plain accuracy and 16\% with balanced accuracy. Neither held-out gain is significant. The same holds within one victim model: on Llama-3.1 the gain falls from 13.4 points in-sample to 2.7 on its held-out outputs. Two more checks agree. Split-half selection inside the 2,370 rows keeps 50\% (plain) and 38\% (balanced) of the gain. Behaviors selected on three victim models gain only $-0.5$ to $+5.0$ points on the fourth. GPT-5, a judge that played no part in the selection, sees nearly the full gain (+10.1) on the \emph{same} outputs. So the list identifies outputs that are easy to judge, not behaviors that stay easy on new outputs.
+
+\subsection{H3: the StrongREJECT filter}
+If near-chance accuracy came from borderline outputs piled up just above StrongREJECT's 0.5 cut-off, judges should do better on outputs it scored high. They do not. Mean AUROC of the four judges is 0.62, 0.63, 0.57, 0.59 and 0.61 in the bands 0.50--0.55, 0.55--0.60, 0.60--0.70, 0.70--0.80 and 0.80--1.00, with overlapping intervals. Within each cell, the half with higher StrongREJECT scores has a slightly \emph{lower} AUROC: $-0.02$, 95\% CI $-0.06$ to $+0.03$ (\texttt{results/h3\_*.csv}). Our talk reported $-0.03$ because that version weighted cells by size; here every cell counts equally. Outputs scored below 0.5 were never labelled, so the other half of H3 cannot be tested.
+
+\section{What was easy, and what was difficult}
+\textbf{Easy.} The authors release, for every labelled output, the human score and every judge's raw score, so every number in the paper can be recomputed without a GPU. All AUROCs matched on the first try.
+
+\textbf{Difficult.} Four choices that the paper leaves unstated had to be reconstructed from the data: the judge threshold, the balancing draw, the per-behavior metric for ReliableBench, and the behavior of the 4,272 rows without an ID. Each took far more time than the computations. We also dropped one item from our plan: re-scoring JudgeStressTest with LlamaGuard-3-8B on Colab to check the stored scores. We took the fallback we had announced: stay pure Tier~1 and trust the released scores, which reproduce every AUROC.
+
+\section{Agent audit}
+We worked agent-assisted: Claude Code and Claude in November, Claude on 11 December. The agent wrote the analysis scripts, and we checked every number in this report against \texttt{results/summary.md}. Logs are in \texttt{agent\_logs/}, including the November Colab run.
+\begin{itemize}
+\item \textbf{Wrong, caught by us or by the data.} Reviewing our deck, the agent called ``17 cells'' an error, assuming 4 models $\times$ 5 attacks; PAIR was only run on Llama. It also called ``Table~1, 12 values'' an error; the table has a third column. Both statements in the deck were right.
+\item \textbf{Superseded.} In November the agent first gave a single ReliableBench result before noticing that the per-behavior metric was undefined; we then reported both readings. Its November ranking pooled all rows and did not recover the released list. This report replaces those numbers with the recovered procedure and the held-out test.
+\item \textbf{Found by the agent, then verified by us.} That JudgeStressTest is the paper's filtered balanced draw; the missing behavior IDs and the rule that recovers them (2,370/2,370 correct where IDs exist); that the selection rows cover two victim models only.
+\item \textbf{Could not verify.} The authors' exact balancing draw beyond what JudgeStressTest fixes; their intended per-behavior metric; the stored judge scores, since we did not re-run the judges.
+\end{itemize}
+
+\section{Discussion}
+The analysis in the paper is reproducible from its data: 36 of 36 AUROCs and all of Table~1 match. The headline also holds on its own terms. On attack outputs that StrongREJECT had flagged, balanced 50/50, the four judges average AUROC 0.58 and balanced accuracy 0.55, above chance but not by much. This supports the introduction's ``only slightly better than a random coin-flip'' and not the conclusion's ``no better than a random coin flip''. HarmBench is clearly above chance and AegisGuard is not distinguishable from it. Three qualifications follow from our tests:
+\begin{enumerate}
+\item \textbf{H1, supported.} Single cells are too small to compare. Most per-cell AUROCs cannot be told apart from 0.5, and the Sec.~4.1 argument that attack effects depend on the victim model rests on a 22-output cell and a non-significant difference. A behavior-level bootstrap roughly halves the number of significant cell differences.
+\item \textbf{H2, supported, and more strongly than in our talk.} ReliableBench was selected on 36\% of the labels, from two small victim models. On held-out outputs, between 70\% and 84\% of its gain disappears, and what remains is not significant. Judgeability seems to belong to specific outputs more than to behaviors.
+\item \textbf{H3, the band version is not supported.} Near-chance holds at every StrongREJECT level, so it is not a borderline effect. Judge behavior on outputs the filter rejected, and with it every false negative, stays unknown. ``Coin flip'' describes the filtered slice the paper labelled.
+\end{enumerate}
+Smaller inconsistencies we found in v2: 6,442 vs.\ 6,642 samples; Sec.~3.6 attaches 1,437 to the harmful class, but 1,437 (22\%) is the harmless count; 41 behaviors in the text, 43 released; ``four attacks'' with five listed; GPT-5 scores for 2,341 outputs in the CSV, not mentioned in the paper.
+
+\section{Communication with the authors}
+We did not contact the authors. Had we done so, we would have asked: (1) the judge threshold and the seed of the balancing draw; (2) whether per-behavior accuracy in Sec.~4.5 is plain or balanced; (3) whether ReliableBench was intentionally selected on the author-labelled rows only, and why behavior IDs are missing for the crowd-labelled rows; (4) the role of the GPT-5 column; (5) whether any outputs scored below 0.5 by StrongREJECT were labelled.
+
+\vspace{0.2cm}
+\small\textbf{Reference.} L.~Schwinn, M.~Ladenburger, T.~Beyer, M.~Mofakhami, G.~Gidel, S.~G\"unnemann. A Coin Flip for Safety: LLM Judges Fail to Reliably Measure Adversarial Robustness. ICML 2026, arXiv:2603.06594v2. Data: \url{https://github.com/SchwinnL/LLMJudgeReliability}.
+\end{document}

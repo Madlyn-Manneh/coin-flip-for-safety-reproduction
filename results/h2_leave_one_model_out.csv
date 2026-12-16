@@ -1,0 +1,9 @@
+held_out_model,metric,gain_selected_on_other_models,gain_selected_in_sample
+Gemma-1B,plain,0.0324,0.2007
+Gemma-1B,balanced,0.0496,0.1941
+Gemma-27B,plain,0.0361,0.1308
+Gemma-27B,balanced,0.0342,0.1074
+Llama-3.1,plain,0.0329,0.1634
+Llama-3.1,balanced,-0.0046,0.1748
+Qwen-3-32B,plain,0.0364,0.1531
+Qwen-3-32B,balanced,-0.0011,0.1573

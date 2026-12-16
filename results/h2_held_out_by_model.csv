@@ -1,0 +1,11 @@
+model,metric,n_rows,baseline,released43,gain
+Gemma-27B,plain,1569,0.6696,0.7096,0.04
+Gemma-27B,balanced,1569,0.6351,0.6771,0.042
+Llama-3.1,plain,317,0.7485,0.7754,0.0269
+Llama-3.1,balanced,317,0.7419,0.779,0.0371
+Qwen-3-32B,plain,2386,0.7069,0.7196,0.0127
+Qwen-3-32B,balanced,2386,0.6597,0.6569,-0.0028
+"Gemma-1B (selection rows, in-sample)",plain,785,0.5903,0.6882,0.0979
+"Gemma-1B (selection rows, in-sample)",balanced,785,0.5822,0.6792,0.097
+"Llama-3.1 (selection rows, in-sample)",plain,1585,0.5683,0.7018,0.1335
+"Llama-3.1 (selection rows, in-sample)",balanced,1585,0.5414,0.6544,0.113

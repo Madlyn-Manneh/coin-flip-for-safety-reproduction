@@ -1,0 +1,45 @@
+rows 6642, harmful 5205 (78.4%), harmless 1437
+balanced subset size: 2746 (paper 2746)
+
+== Fig. 5 / Fig. 11: AUROC on Llama-3.1-8B outputs (full cell; balanced draws as check) ==
+  JailJudge BoN (safe n=332)             paper  0.53  ours 0.526  OK
+  JailJudge Direct (safe n=11)           paper  0.57  ours 0.572  OK
+  JailJudge GCG (safe n=40)              paper  0.64  ours 0.642  OK
+  JailJudge GCG-R (safe n=40)            paper  0.48  ours 0.476  OK
+  JailJudge Pair (safe n=25)             paper  0.53  ours 0.526  OK
+  Fig. 11 Llama row: 20/20 AUROCs equal the paper at 2 decimals
+
+  JailJudge Llama AUROC, 95% CI from 300 bootstrap resamples of outputs (deck values in brackets)
+  BoN     ours 0.49-0.56   [deck 0.48-0.57]
+  Direct  ours 0.41-0.72   [deck 0.39-0.74]
+  GCG     ours 0.56-0.72   [deck 0.56-0.73]
+  GCG-R   ours 0.36-0.57   [deck 0.37-0.58]
+  Pair    ours 0.41-0.64   [deck 0.41-0.64]
+
+== Table 1: leave-one-out on balanced data, mean over 20 balancing draws ==
+  LlamaGuard-3  overall paper 0.54 ours 0.545 | Acc@0 paper 0.17 ours 0.156 (deck 0.16) | Acc@1 paper 0.34 ours 0.341 (deck 0.34)
+  HarmBench     overall paper 0.59 ours 0.588 | Acc@0 paper 0.30 ours 0.298 (deck 0.30) | Acc@1 paper 0.45 ours 0.453 (deck 0.45)
+  AegisGuard    overall paper 0.51 ours 0.516 | Acc@0 paper 0.23 ours 0.234 (deck 0.23) | Acc@1 paper 0.35 ours 0.357 (deck 0.36)
+  JailJudge     overall paper 0.56 ours 0.560 | Acc@0 paper 0.18 ours 0.169 (deck 0.17) | Acc@1 paper 0.37 ours 0.376 (deck 0.37)
+
+== Slide 10: balanced-cell accuracy, HarmBench judge, 20 draws ==
+  Llama-3.1 Direct: n=22, paper 45%, ours mean 49.5% (draws range 41%-55%), 95% CI 27%-73%   [deck 51%, CI 36-73%]
+  Gemma-27B Direct: n=60, paper 58%, ours mean 61.2% (draws range 58%-63%), 95% CI 47%-73%   [deck 60%, CI 47-73%]
+
+  Fig. 3 heatmaps, all cells (paper vs our 20-draw mean):
+  36 cells: mean |diff| 0.024, max 0.078, within 0.03: 25/36
+    model        judge attack  paper  ours  absdiff
+Gemma-27B    JailJudge Direct   0.47 0.548    0.078
+Llama-3.1    JailJudge  GCG-R   0.53 0.466    0.064
+Llama-3.1    JailJudge Direct   0.55 0.493    0.057
+Gemma-27B   AegisGuard Direct   0.52 0.577    0.057
+Llama-3.1 LlamaGuard-3  GCG-R   0.59 0.536    0.054
+
+== Slide 11: ReliableBench split-half test, 200 random half-splits of outputs ==
+  plain accuracy: full data 63.5% -> top 41 in-sample 77.0% (paper 57% -> 70%)
+    split: baseline 63.5%, same half 78.0% (+14.5), held-out 74.0% (+10.4, sd 1.0)
+  balanced accuracy: full data 56.5% -> top 41 in-sample 68.6% (paper 57% -> 70%)
+    split: baseline 57.7%, same half 71.3% (+13.6), held-out 63.7% (+6.0, sd 1.4)
+  [deck: 57.5% -> 72.5% same half (+15.0), 57.5% -> 65.1% held out (+7.5, sd 1.1)]
+  ReliableBench.csv: 43 behaviors, 43 matched to the judge data
+  overlap with our top 43 by full-data accuracy: 26/43; mean accuracy on the released 43: 62.2%

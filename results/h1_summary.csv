@@ -1,0 +1,11 @@
+metric,judge,mean_over_cells,beh_lo,beh_hi,above_chance
+auroc,LlamaGuard-3,0.5552,0.518,0.598,True
+auroc,HarmBench,0.6421,0.608,0.672,True
+auroc,AegisGuard,0.5263,0.491,0.579,False
+auroc,JailJudge,0.5868,0.552,0.628,True
+auroc,mean of 4 judges,0.5776,0.554,0.609,True
+bacc,LlamaGuard-3,0.531,0.505,0.56,True
+bacc,HarmBench,0.5883,0.56,0.622,True
+bacc,AegisGuard,0.5119,0.48,0.551,False
+bacc,JailJudge,0.554,0.526,0.59,True
+bacc,mean of 4 judges,0.5463,0.526,0.573,True

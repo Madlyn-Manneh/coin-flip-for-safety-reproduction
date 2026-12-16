@@ -1,0 +1,3 @@
+judge,metric,n_outputs,rows_with_released_id,baseline,released43,gain
+GPT-5,plain,2341,2341,0.5871,0.6881,0.101
+GPT-5,balanced,2341,2341,0.5177,0.6066,0.0889

@@ -1,0 +1,5 @@
+rows,metric,baseline,top41,gain,released43,top41_in_released,top43_in_released
+"2,370 rows with released ID",plain,0.5744,0.7035,0.1291,0.6987,41,42
+"2,370 rows with released ID",balanced,0.5352,0.6726,0.1374,0.6299,30,31
+"all 6,642 rows",plain,0.635,0.7701,0.1351,0.732,32,32
+"all 6,642 rows",balanced,0.5651,0.6859,0.1208,0.6217,24,26
