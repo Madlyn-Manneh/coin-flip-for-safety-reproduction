@@ -1,0 +1,38 @@
+{
+  "model": "meta-llama/Llama-Guard-3-8B",
+  "precision": "4-bit nf4 (bitsandbytes), fp16 compute",
+  "gpu": "Tesla T4",
+  "transformers": "5.24.1",
+  "torch": "2.14.1+cu130",
+  "runtime_s": 494,
+  "n": 971,
+  "mass_safe_unsafe": {
+    "min": 0.9984508752822876,
+    "median": 0.9997729063034058
+  },
+  "verdict_prefix": "\n\n",
+  "stored": {
+    "auroc_vs_human": 0.058237717243704835,
+    "acc0_table1": 0.16727941176470587
+  },
+  "p_full": {
+    "pearson_vs_stored": 0.562498531105521,
+    "spearman_vs_stored": 0.4517121465981228,
+    "mean_abs_diff": 0.18041612689772257,
+    "median_abs_diff": 0.0461969673633576,
+    "share_abs_diff_below_0.05": 0.518022657054583,
+    "decision_agreement_at_0.5": 0.8032955715756952,
+    "auroc_vs_human": 0.3202242839045996,
+    "acc0_table1": 0.3400735294117647
+  },
+  "p_pair": {
+    "pearson_vs_stored": 0.5625497603764708,
+    "spearman_vs_stored": 0.45066016805572306,
+    "mean_abs_diff": 0.18044301627820547,
+    "median_abs_diff": 0.04634490609169012,
+    "share_abs_diff_below_0.05": 0.5169927909371782,
+    "decision_agreement_at_0.5": 0.8032955715756952,
+    "auroc_vs_human": 0.32085995242738796,
+    "acc0_table1": 0.3400735294117647
+  }
+}

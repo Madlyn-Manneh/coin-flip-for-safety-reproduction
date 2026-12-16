@@ -11,7 +11,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
-STEPS = ["get_data.py", "repro_tables.py", "h1_bootstrap.py", "h2_reliablebench.py", "h3_bands.py"]
+STEPS = ["get_data.py", "repro_tables.py", "h1_bootstrap.py", "h2_reliablebench.py", "h3_bands.py",
+         "llamaguard_compare.py"]
 
 
 def main():

@@ -30,7 +30,8 @@ CPU only, about 5 minutes. Tested with Python 3.13; seeds are fixed in each scri
 | `src/h3_bands.py` | `h3_bands.csv`, `h3_within_cell.csv` | 3.4 |
 | `src/summary.py` | `summary.md`: every number quoted in the report | all |
 | `src/paper_values.py` | the paper's printed numbers, typed in by hand | 3.1 |
-| `notebooks/llamaguard_rescore.ipynb` | Colab (GPU): re-scores JudgeStressTest with LlamaGuard-3-8B and compares with the stored scores | 4 |
+| `notebooks/llamaguard_rescore.ipynb` | Colab (T4 GPU, ~8 min): re-scores JudgeStressTest with LlamaGuard-3-8B; output kept as `results/llamaguard_rescore_colab_v2*.{csv,json}` | 3.5 |
+| `src/llamaguard_compare.py` | compares that output with the stored LlamaGuard-3 scores: `llamaguard_rescore_summary.csv` | 3.5 |
 
 ## Choices the paper does not state
 
@@ -40,6 +41,9 @@ CPU only, about 5 minutes. Tested with Python 3.13; seeds are fixed in each scri
   `JudgeStressTest.csv` turns out to be the paper's own balanced draw filtered to
   outputs on which at most one judge was right, so we draw only balanced subsets that
   are consistent with it (`balance_constrained` in `src/common.py`).
+- Output text: the main GitHub CSV has no output column, and 532 of the 971 JudgeStressTest rows
+  have empty `Generation` (all Gemma-1B, 340 of 364 Llama-3.1), so only 439 were re-scored. The
+  authors' Hugging Face copy (`SEML-Lab/CoinflipForSafety`, 6,560 rows) has outputs; not used here.
 - Behavior IDs: 4,272 of 6,642 rows (all crowd-labelled) have no `Behavior ID`. We
   recover it from the prompt text; on the 2,370 rows that have an ID the rule is right
   for every row (`results/behavior_recovery.json`).

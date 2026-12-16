@@ -46,6 +46,9 @@ def main():
           "GPT-5 (judge not used in selection):", "", gpt.to_markdown(index=False), "",
           "Leave one model out:", "", lomo.to_markdown(index=False), ""]
     L += ["## H3 StrongREJECT bands", "", bands.to_markdown(index=False), "", wc.to_markdown(index=False), ""]
+    lg = r("llamaguard_rescore_summary.csv")
+    L += ["## LlamaGuard-3 re-score (Colab T4, 4-bit), JudgeStressTest rows with released output text", "",
+          lg.to_markdown(index=False), ""]
     (RESULTS / "summary.md").write_text("\n".join(L))
     print("\n".join(L))
 
